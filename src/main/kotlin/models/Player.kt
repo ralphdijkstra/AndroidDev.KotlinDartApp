@@ -8,13 +8,15 @@ interface Throwable {
 }
 
 abstract class Player(val name: String, startingScore: Int = 501) : Throwable {
-    private val turns = mutableListOf<Turn>()
+    protected val turns = mutableListOf<Turn>()
+    private var scorePerArrow: Boolean = true
 
     var remainingScore: Int by Delegates.observable(startingScore) { _, old, new ->
-        println("$name score changed: $old → $new")
+        println("Observer: $name score changed: $old → $new")
     }
 
-    private var scorePerArrow: Boolean = true
+    val nrTurns : Int
+        get() = turns.size
 
     val average: Double
         get() = if (turns.isNotEmpty()) turns.map { it.totalScore }.average() else 0.0
@@ -86,10 +88,13 @@ abstract class Player(val name: String, startingScore: Int = 501) : Throwable {
 
 fun Player.summarize(): String {
     return """
-        |Stats for $name:
-        |Average score: ${average.roundToInt()}
-        |Highest turn: $highest
-        |Current score: $remainingScore
-        |${if (isScorePerArrow()) "Total doubles hit: $totalDoubles\nTotal triples hit: $totalTriples" else ""}
+        Stats for $name:
+        Average score: ${average.roundToInt()}
+        Highest turn: $highest
+        Number of turns: $nrTurns
+        Current score: $remainingScore
+        ${if (isScorePerArrow()) "Total doubles hit: $totalDoubles" else ""}
+        ${if (isScorePerArrow()) "Total triples hit: $totalTriples" else ""}
     """.trimIndent()
 }
+
